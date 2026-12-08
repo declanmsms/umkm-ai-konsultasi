@@ -159,7 +159,7 @@
   .times-head{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px}
   .times-head b{font-size:14.5px}
   .times-head span{font-size:12px;color:var(--muted)}
-  .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px;max-height:196px;overflow:auto;padding:2px}
+  .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px;max-height:196px;overflow:auto;padding:2px}
   .time{font:inherit;font-size:14.5px;font-weight:600;padding:10px 0;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:all .15s}
   .time:hover{border-color:var(--olive);color:var(--olive-d)}
   .time.sel{background:var(--olive);border-color:var(--olive);color:#fff;box-shadow:0 8px 16px -8px rgba(111,125,34,.7)}
@@ -545,6 +545,7 @@ const attribution = {};
 const fmt = (opts) => new Intl.DateTimeFormat('id-ID', Object.assign({ timeZone: CONFIG.TZ }, opts));
 const dayKey = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: CONFIG.TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 const fmtTime = (d) => fmt({ hour: '2-digit', minute: '2-digit', hour12: false }).format(d).replace('.', ':');
+const fmtRange = (d) => `${fmtTime(d)} - ${fmtTime(new Date(+d + CONFIG.SESSION_MINUTES * 60000))}`;
 const fmtLongDate = (d) => fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
 const fmtShortDate = (d) => fmt({ weekday: 'short', day: 'numeric', month: 'short' }).format(d);
 
@@ -639,7 +640,7 @@ function ensureSlots(force) {
 function showNextSlot() {
   if (!allSlots.length) return;
   const d = allSlots[0];
-  $('#nextSlotText').textContent = `${fmtLongDate(d)} · ${fmtTime(d)} WIB`;
+  $('#nextSlotText').textContent = `${fmtLongDate(d)} · ${fmtRange(d)} WIB`;
   $('#nextSlot').classList.add('show');
 }
 
@@ -661,7 +662,7 @@ function renderCal() {
   // Quick picks: first slot of the next 3 available days
   const quick = keys.slice(0, 3).map((k) => slotsByDay.get(k)[0]);
   const quickHtml = `<div class="quick"><div class="quick-t">Jadwal terdekat</div><div class="quick-row">` +
-    quick.map((d) => `<button type="button" class="qp${selSlot && +selSlot === +d ? ' sel' : ''}" data-t="${d.toISOString()}"><small>${fmtShortDate(d)}</small><b>${fmtTime(d)} WIB</b></button>`).join('') +
+    quick.map((d) => `<button type="button" class="qp${selSlot && +selSlot === +d ? ' sel' : ''}" data-t="${d.toISOString()}"><small>${fmtShortDate(d)}</small><b>${fmtRange(d)} WIB</b></button>`).join('') +
     `</div></div>`;
 
   let cells = '';
@@ -678,7 +679,7 @@ function renderCal() {
   if (selDay && slotsByDay.has(selDay)) {
     const list = slotsByDay.get(selDay);
     times = `<div class="times-head"><b>${fmtLongDate(list[0])}</b><span>${list.length} slot</span></div><div class="times">` +
-      list.map((d) => `<button type="button" class="time${selSlot && +selSlot === +d ? ' sel' : ''}" data-t="${d.toISOString()}">${fmtTime(d)}</button>`).join('') +
+      list.map((d) => `<button type="button" class="time${selSlot && +selSlot === +d ? ' sel' : ''}" data-t="${d.toISOString()}">${fmtRange(d)}</button>`).join('') +
       '</div>';
   } else {
     times = '<div class="empty">Pilih tanggal yang bertanda titik hijau.</div>';
@@ -708,7 +709,7 @@ function updateSummary() {
   $('#confirmBtn').disabled = !selSlot;
   if (!selSlot) { s.classList.remove('show'); return; }
   const end = new Date(+selSlot + CONFIG.SESSION_MINUTES * 60000);
-  s.innerHTML = `<svg class="ico"><use href="#i-cal"/></svg><div><b>${fmtLongDate(selSlot)}</b><br>${fmtTime(selSlot)}–${fmtTime(end)} WIB · Google Meet</div>`;
+  s.innerHTML = `<svg class="ico"><use href="#i-cal"/></svg><div><b>${fmtLongDate(selSlot)}</b><br>${fmtRange(selSlot)} WIB · Google Meet</div>`;
   s.classList.add('show');
 }
 
@@ -751,11 +752,11 @@ function showDone(res) {
   $('#doneText').innerHTML = `Undangan Google Calendar & link Google Meet sudah dikirim ke <b>${escapeHtml(lead.email)}</b>.`;
   $('#doneWhen').innerHTML = `
     <div><svg class="ico"><use href="#i-cal"/></svg><span>Tanggal</span><b>${fmtLongDate(start)}</b></div>
-    <div><svg class="ico"><use href="#i-clock"/></svg><span>Jam</span><b>${fmtTime(start)}–${fmtTime(end)} WIB</b></div>
+    <div><svg class="ico"><use href="#i-clock"/></svg><span>Jam</span><b>${fmtRange(start)} WIB</b></div>
     <div><svg class="ico"><use href="#i-video"/></svg><span>Meet</span><b>${res.meetLink ? escapeHtml(res.meetLink.replace('https://', '')) : 'Lihat email undangan'}</b></div>`;
   if (res.meetLink) { $('#meetBtn').href = res.meetLink; $('#meetBtn').style.display = ''; }
   else $('#meetBtn').style.display = 'none';
-  $('#waDone').href = waUrl(`Halo UMKM.AI, saya ${lead.name} dari ${lead.business}. Saya sudah booking konsultasi pada ${fmtLongDate(start)} pukul ${fmtTime(start)} WIB.`);
+  $('#waDone').href = waUrl(`Halo UMKM.AI, saya ${lead.name} dari ${lead.business}. Saya sudah booking konsultasi pada ${fmtLongDate(start)} pukul ${fmtRange(start)} WIB.`);
   track('Schedule');
   goStep(3);
 }
