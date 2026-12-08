@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Booking Konsultasi Gratis untuk Bisnis Anda — UMKM.AI</title>
+<meta name="description" content="Konsultasi gratis 30 menit via Google Meet bersama UMKM.AI. Diskusikan cara AI membantu menaikkan omzet bisnis Anda, tanpa modal dan tanpa biaya layanan.">
+<meta name="theme-color" content="#141826">
+<link rel="icon" href="https://umkm.ai/favicon.svg">
+<meta property="og:title" content="Booking Konsultasi Gratis untuk Bisnis Anda — UMKM.AI">
+<meta property="og:description" content="Ngobrol 1-on-1 via Google Meet. Gratis, 30 menit, tanpa komitmen.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --olive:#8A9A2E; --olive-d:#6F7D22; --lime:#C5D86D; --olive-l:#F3F6E3; --ring:rgba(138,154,46,.25);
+    --slate:#434D67; --night:#141826; --night-2:#1D2235;
+    --ink:#1F2433; --muted:#667085; --line:#E7E9EF; --bg:#F6F7F9;
+    --danger:#C2410C; --r:20px;
+    --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:var(--ink);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img{max-width:100%;display:block}
+  a{color:var(--olive-d)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+  .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* ---------- Nav ---------- */
+  .nav{position:fixed;top:14px;left:0;right:0;z-index:40;pointer-events:none}
+  .nav .bar{pointer-events:auto;max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 20px;border-radius:999px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 30px -12px rgba(20,24,38,.35);border:1px solid rgba(255,255,255,.6)}
+  @media(max-width:1199px){.nav .bar{margin:0 14px}}
+  .nav img{height:30px;width:auto}
+  .nav .logo-fallback{font-weight:800;color:var(--night);text-decoration:none;font-size:18px}
+  .nav-actions{display:flex;gap:8px;align-items:center}
+  .btn-wa{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--night);text-decoration:none;padding:10px 16px;border-radius:999px;transition:background .2s}
+  .btn-wa:hover{background:var(--bg)}
+  .btn-wa svg{width:18px;height:18px;fill:#25D366}
+  .btn-nav{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:#fff;background:var(--night);text-decoration:none;padding:10px 18px;border-radius:999px;transition:transform .2s var(--ease),background .2s}
+  .btn-nav:hover{background:var(--olive-d);transform:translateY(-1px)}
+  @media(max-width:560px){.btn-wa .t{display:none}.btn-wa{padding:10px}}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;background:var(--night);color:#fff;padding:120px 0 72px;isolation:isolate;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;z-index:-2;
+    background:
+      radial-gradient(600px 400px at 15% 10%,rgba(138,154,46,.35),transparent 60%),
+      radial-gradient(500px 420px at 90% 30%,rgba(197,216,109,.18),transparent 60%),
+      radial-gradient(700px 500px at 60% 110%,rgba(67,77,103,.7),transparent 60%);}
+  .hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;
+    background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+    background-size:56px 56px;mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 80%)}
+  .hero-grid{display:grid;gap:36px;grid-template-columns:1fr;align-items:start}
+  @media(min-width:1000px){.hero{padding:150px 0 110px}.hero-grid{grid-template-columns:1.1fr .9fr;gap:64px}}
+
+  .badge{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#E8EDCB;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:7px 14px 7px 10px;border-radius:999px;margin-bottom:22px}
+  .pulse{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(197,216,109,.6);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(197,216,109,0)}100%{box-shadow:0 0 0 0 rgba(197,216,109,0)}}
+  h1{font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-.035em;margin:0 0 22px;font-weight:800}
+  .grad{background:linear-gradient(100deg,var(--lime) 0%,#E6F0A8 45%,var(--olive) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:clamp(17px,1.6vw,19px);color:#B9BFD0;margin:0 0 28px;max-width:560px}
+  .lead strong{color:#fff;font-weight:600}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:34px}
+  .meta span{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#DDE1EA;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:9px 14px;border-radius:12px}
+  .meta .ico{width:17px;height:17px;color:var(--lime)}
+  .next-slot{display:none;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(138,154,46,.22),rgba(255,255,255,.04));border:1px solid rgba(197,216,109,.25);max-width:440px}
+  .next-slot.show{display:flex}
+  .next-slot .cal-ico{width:44px;height:44px;border-radius:12px;background:var(--lime);color:var(--night);display:grid;place-items:center;flex:none}
+  .next-slot small{display:block;font-size:12px;color:#B9BFD0;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .next-slot b{font-size:16px}
+  .stats{display:grid;grid-template-columns:repeat(3,auto);gap:28px;justify-content:start;margin-top:38px;padding-top:28px;border-top:1px solid rgba(255,255,255,.1)}
+  .stats b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .stats span{font-size:13px;color:#9AA1B5}
+  @media(max-width:999px){.hero-head .stats,.hero-head .next-slot{display:none!important}}
+
+  /* ---------- Booking card ---------- */
+  .card{position:relative;background:#fff;color:var(--ink);border-radius:28px;box-shadow:0 40px 80px -30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);scroll-margin-top:90px}
+  .card::before{content:"";position:absolute;inset:-1px;border-radius:29px;padding:1px;background:linear-gradient(160deg,rgba(197,216,109,.9),rgba(255,255,255,0) 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .card-top{padding:24px 26px 0}
+  .card-top h2{margin:0;font-size:21px;letter-spacing:-.01em}
+  .card-top p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+  .stepper{display:flex;align-items:center;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+  .stepper li{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#A0A6B6;flex:1}
+  .stepper li::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}
+  .stepper li:last-child{flex:none}.stepper li:last-child::after{display:none}
+  .stepper .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--bg);color:#A0A6B6;transition:all .3s var(--ease)}
+  .stepper li.on{color:var(--ink)}
+  .stepper li.on .dot{background:var(--night);color:#fff}
+  .stepper li.past .dot{background:var(--olive);color:#fff}
+  .stepper li.past::after{background:var(--olive)}
+  .card-body{padding:22px 26px 26px}
+  .step{display:none}.step.active{display:block;animation:in .35s var(--ease)}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .field{margin-bottom:14px}
+  .label{display:block;font-weight:600;font-size:13.5px;color:var(--ink);margin:0 0 7px}
+  .label small{font-weight:500;color:var(--muted)}
+  .input{position:relative}
+  .input .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#A0A6B6;pointer-events:none;transition:color .2s}
+  .input input{width:100%;font:inherit;font-size:16px;color:var(--ink);padding:13px 14px 13px 44px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);transition:all .2s}
+  .input input::placeholder,textarea::placeholder{color:#A0A6B6}
+  .input input:focus,textarea:focus{outline:none;border-color:var(--olive);background:#fff;box-shadow:0 0 0 4px var(--ring)}
+  .input:focus-within .ico{color:var(--olive)}
+  textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);resize:vertical;min-height:64px;transition:all .2s}
+  .field.invalid input{border-color:var(--danger);background:#FFF8F5}
+  .err{display:none;color:var(--danger);font-size:12.5px;margin-top:5px}
+  .field.invalid .err{display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+  .chip{font:inherit;font-size:13px;font-weight:600;color:var(--slate);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;transition:all .2s var(--ease)}
+  .chip:hover{border-color:#C9CEDA}
+  .chip[aria-pressed=true]{background:var(--night);border-color:var(--night);color:#fff}
+  .chip[aria-pressed=true]::before{content:"✓ ";color:var(--lime)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+  .btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-size:16.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#97A833,var(--olive-d));border:0;border-radius:14px;padding:16px 22px;cursor:pointer;text-decoration:none;box-shadow:0 12px 24px -10px rgba(111,125,34,.6),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .2s var(--ease),box-shadow .2s,filter .2s;overflow:hidden}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 18px 30px -12px rgba(111,125,34,.7),inset 0 1px 0 rgba(255,255,255,.2)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{filter:grayscale(.7) opacity(.55);transform:none;box-shadow:none;cursor:not-allowed}
+  .btn .ico{transition:transform .2s var(--ease)}
+  .btn:hover .ico{transform:translateX(3px)}
+  .btn.dark{background:var(--night);box-shadow:0 12px 24px -12px rgba(20,24,38,.6)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-size:15px}
+  .btn.ghost:hover{border-color:#C9CEDA}
+  .fine{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--muted);text-align:center;margin:12px 0 0}
+  .fine .ico{width:14px;height:14px;color:var(--olive)}
+  .back{background:none;border:0;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;padding:0;margin-bottom:14px;display:inline-flex;align-items:center;gap:6px}
+  .back:hover{color:var(--ink)}
+
+  /* Calendar */
+  .quick{margin-bottom:16px}
+  .quick-t{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .quick-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .quick-row::-webkit-scrollbar{display:none}
+  .qp{flex:none;font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 13px;cursor:pointer;transition:all .2s var(--ease)}
+  .qp small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+  .qp b{font-size:15px}
+  .qp:hover{border-color:var(--olive)}
+  .qp.sel{border-color:var(--night);background:var(--night);color:#fff}
+  .qp.sel small{color:#B9BFD0}
+  .cal{border:1.5px solid var(--line);border-radius:18px;padding:14px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .cal-head strong{font-size:15px;text-transform:capitalize}
+  .navb{width:34px;height:34px;border-radius:10px;border:0;background:var(--bg);cursor:pointer;color:var(--ink);display:grid;place-items:center;transition:background .2s}
+  .navb .ico{width:16px;height:16px}
+  .navb:disabled{opacity:.3;cursor:not-allowed}
+  .navb:not(:disabled):hover{background:var(--olive-l)}
+  .dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+  .dow span{font-size:11.5px;font-weight:600;color:#A0A6B6;padding:4px 0}
+  .day{aspect-ratio:1;max-height:44px;border:0;border-radius:11px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:#C4C8D2;position:relative;transition:all .15s}
+  .day.avail{color:var(--ink);cursor:pointer}
+  .day.avail::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--olive)}
+  .day.avail:hover{background:var(--olive-l)}
+  .day.sel{background:var(--night)!important;color:#fff}
+  .day.sel::after{background:var(--lime)}
+  .day.today{box-shadow:inset 0 0 0 1.5px var(--line)}
+  .times-head{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px}
+  .times-head b{font-size:14.5px}
+  .times-head span{font-size:12px;color:var(--muted)}
+  .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px;max-height:196px;overflow:auto;padding:2px}
+  .time{font:inherit;font-size:14.5px;font-weight:600;padding:10px 0;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:all .15s}
+  .time:hover{border-color:var(--olive);color:var(--olive-d)}
+  .time.sel{background:var(--olive);border-color:var(--olive);color:#fff;box-shadow:0 8px 16px -8px rgba(111,125,34,.7)}
+  .summary{display:none;align-items:center;gap:12px;margin:16px 0 12px;padding:12px 14px;border-radius:14px;background:var(--olive-l);font-size:14px}
+  .summary.show{display:flex;animation:in .3s var(--ease)}
+  .summary .ico{color:var(--olive-d)}
+  .loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;padding:36px 0;justify-content:center}
+  .skel{height:250px;border-radius:18px;background:linear-gradient(90deg,var(--bg) 25%,#EEF0F4 50%,var(--bg) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  .spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .alert{display:none;font-size:13.5px;border-radius:12px;padding:10px 12px;margin-bottom:12px;background:#FFF4ED;color:#9A3412;border:1px solid #FED7AA}
+  .alert.show{display:block}
+  .empty{font-size:14px;color:var(--muted);text-align:center;padding:18px 0}
+
+  /* Success */
+  .done{text-align:center}
+  .burst{position:relative;width:76px;height:76px;margin:6px auto 16px}
+  .burst::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,rgba(197,216,109,.45),transparent 70%);animation:glow 2s ease-in-out infinite}
+  @keyframes glow{50%{transform:scale(1.15);opacity:.6}}
+  .burst div{position:relative;width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#A3B53A,var(--olive-d));display:grid;place-items:center;box-shadow:0 14px 28px -10px rgba(111,125,34,.7)}
+  .burst svg{width:36px;height:36px;stroke:#fff;fill:none;stroke-width:3;stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .2s var(--ease) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .done h3{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}
+  .done p{color:var(--muted);margin:0 0 18px;font-size:14.5px}
+  .ticket{background:var(--bg);border-radius:16px;padding:6px 16px;margin-bottom:16px;text-align:left}
+  .ticket div{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:14.5px}
+  .ticket div+div{border-top:1px dashed #D9DCE3}
+  .ticket .ico{width:18px;height:18px;color:var(--olive-d)}
+  .ticket span{color:var(--muted);min-width:62px}
+  .ticket b{word-break:break-all}
+  .done .btn+.btn{margin-top:10px}
+
+  /* ---------- Sections ---------- */
+  section.s{padding:96px 0}
+  .kicker{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--olive-d);margin-bottom:12px}
+  .s h2{font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
+  .s .sub{font-size:17px;color:var(--muted);margin:0;max-width:620px}
+  .center{text-align:center}.center .sub{margin:0 auto}
+
+  .fit{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:44px}
+  .fit div{display:flex;gap:14px;align-items:flex-start;padding:20px;border-radius:var(--r);background:var(--bg);font-weight:600;font-size:15.5px}
+  .fit .n{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--olive-d);display:grid;place-items:center;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(20,24,38,.08)}
+
+  .bento{display:grid;gap:14px;margin-top:44px;grid-template-columns:repeat(6,1fr)}
+  .tile{grid-column:span 2;position:relative;padding:26px;border-radius:24px;background:#fff;border:1px solid var(--line);transition:transform .3s var(--ease),box-shadow .3s,border-color .3s;overflow:hidden}
+  .tile:hover{transform:translateY(-4px);box-shadow:0 24px 40px -24px rgba(20,24,38,.3);border-color:transparent}
+  .tile .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--olive-l);color:var(--olive-d);margin-bottom:18px}
+  .tile h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}
+  .tile p{margin:0;color:var(--muted);font-size:15px}
+  .tile.wide{grid-column:span 3}
+  .tile.dark{background:var(--night);color:#fff;border-color:var(--night)}
+  .tile.dark::before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(138,154,46,.5),transparent 70%)}
+  .tile.dark p{color:#B9BFD0}
+  .tile.dark .ic{background:rgba(197,216,109,.15);color:var(--lime)}
+  .tile.lime{background:linear-gradient(135deg,#EEF3D2,#F8FAEE);border-color:#E3EAC0}
+  .tile.lime .ic{background:#fff}
+  @media(max-width:900px){.bento{grid-template-columns:1fr 1fr}.tile,.tile.wide{grid-column:span 1}}
+  @media(max-width:560px){.bento{grid-template-columns:1fr}}
+
+  .alt{background:var(--bg)}
+  .steps3{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:48px;counter-reset:s}
+  .steps3 div{position:relative;background:#fff;border-radius:24px;padding:28px;border:1px solid var(--line)}
+  .steps3 div::before{counter-increment:s;content:"0" counter(s);display:block;font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-bottom:18px;background:linear-gradient(180deg,var(--olive),rgba(138,154,46,.25));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .steps3 h3{margin:0 0 6px;font-size:18px}
+  .steps3 p{margin:0;color:var(--muted);font-size:15px}
+
+  .zero{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:44px}
+  .zero div{padding:28px;border-radius:24px;border:1px solid var(--line)}
+  .zero b{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin-bottom:6px}
+  .zero span{font-weight:700;display:block;margin-bottom:4px}
+  .zero p{margin:0;color:var(--muted);font-size:14.5px}
+
+  .faq{max-width:780px;margin:44px auto 0}
+  details{background:#fff;border:1px solid var(--line);border-radius:18px;padding:0 22px;margin-bottom:10px;transition:border-color .2s}
+  details[open]{border-color:#D5DAE3}
+  summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-size:16px}
+  summary::-webkit-details-marker{display:none}
+  summary .pm{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;transition:transform .3s var(--ease),background .2s}
+  summary .pm .ico{width:14px;height:14px}
+  details[open] summary .pm{transform:rotate(45deg);background:var(--olive-l);color:var(--olive-d)}
+  details p{margin:-6px 0 20px;color:var(--muted)}
+
+  .final{position:relative;overflow:hidden;border-radius:32px;background:var(--night);color:#fff;padding:64px 28px;text-align:center;isolation:isolate}
+  .final::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(500px 300px at 20% 0%,rgba(138,154,46,.45),transparent 60%),radial-gradient(500px 300px at 90% 100%,rgba(197,216,109,.2),transparent 60%)}
+  .final h2{color:#fff;max-width:720px;margin:0 auto 14px}
+  .final p{color:#B9BFD0;max-width:540px;margin:0 auto 30px;font-size:17px}
+  .final .btn{max-width:340px;margin:0 auto}
+  .final .wa2{display:inline-flex;margin-top:16px;color:#DDE1EA;font-size:14px;font-weight:600;text-decoration:none;gap:8px;align-items:center}
+  .final .wa2:hover{color:#fff}
+  .final .wa2 svg{width:18px;height:18px;fill:#25D366}
+
+  footer{padding:40px 0 48px;font-size:14px;color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start;border-top:1px solid var(--line);padding-top:32px}
+  footer b{color:var(--ink)}
+  footer a{color:var(--ink);text-decoration:none}
+  footer a:hover{color:var(--olive-d)}
+
+  .demo{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;background:#FEF9C3;color:#713F12;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:999px;box-shadow:0 6px 20px -8px rgba(0,0,0,.3);white-space:nowrap}
+  .mobile-cta{display:none}
+  @media(max-width:999px){
+    .mobile-cta{display:block;position:fixed;left:0;right:0;bottom:0;z-index:45;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .3s var(--ease)}
+    .mobile-cta.show{transform:none}
+    .demo{bottom:86px;white-space:normal;width:max-content;max-width:calc(100% - 32px);text-align:center;border-radius:14px}
+    section.s{padding:72px 0}
+  }
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M5 13v8h14v-8"/><path d="M10 21v-5h4v5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"/><path d="M19 3v4M21 5h-4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4Z"/><circle cx="7" cy="7" r="1.5"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10Z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z"/></symbol>
+</svg>
+
+<div class="demo" id="demoBar" hidden>Mode demo · jadwal contoh. Isi API_URL untuk menghubungkan Google Calendar.</div>
+
+<nav class="nav">
+  <div class="bar">
+    <a href="https://umkm.ai/" aria-label="UMKM.AI"><img src="https://umkm.ai/images/live/umkmai-logo4.png" alt="UMKM.AI" onerror="this.outerHTML='<span class=logo-fallback>UMKM.AI</span>'"></a>
+    <div class="nav-actions">
+      <a class="btn-wa" id="waTop" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg><span class="t">Chat WhatsApp</span></a>
+      <a class="btn-nav" href="#booking">Booking</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap hero-grid">
+
+    <div class="hero-head">
+      <div class="badge"><span class="pulse"></span>Konsultasi gratis · Slot terbatas setiap minggu</div>
+      <h1>Booking Konsultasi Gratis untuk <span class="grad">Bisnis Anda</span></h1>
+      <p class="lead">Ngobrol 1-on-1 dengan <strong id="hostLabel">pendiri UMKM.AI</strong>. Ceritakan bisnis Anda, dan kami tunjukkan bagaimana AI bisa menaikkan omzet, <strong>tanpa modal dan tanpa biaya layanan</strong>.</p>
+      <div class="meta">
+        <span><svg class="ico"><use href="#i-clock"/></svg>30 menit</span>
+        <span><svg class="ico"><use href="#i-video"/></svg>Google Meet</span>
+        <span><svg class="ico"><use href="#i-gift"/></svg>100% gratis</span>
+      </div>
+      <div class="next-slot" id="nextSlot">
+        <div class="cal-ico"><svg class="ico"><use href="#i-cal"/></svg></div>
+        <div><small>Jadwal terdekat tersedia</small><b id="nextSlotText"></b></div>
+      </div>
+      <div class="stats">
+        <div><b>Rp0</b><span>Investasi teknologi</span></div>
+        <div><b>25+</b><span>AI tools</span></div>
+        <div><b>50</b><span>Profesional</span></div>
+      </div>
+    </div>
+
+    <!-- Booking card -->
+    <aside class="card" id="booking" aria-label="Booking konsultasi">
+      <div class="card-top">
+        <h2 id="cardTitle">Amankan jadwal Anda</h2>
+        <p id="cardSub">Isi data singkat, hanya 30 detik.</p>
+        <ol class="stepper" aria-hidden="true">
+          <li class="on"><span class="dot">1</span>Data</li>
+          <li><span class="dot">2</span>Jadwal</li>
+          <li><span class="dot">3</span>Selesai</li>
+        </ol>
+      </div>
+      <div class="card-body">
+
+        <!-- Step 1 -->
+        <form class="step active" id="step1" novalidate>
+          <div class="field">
+            <label class="label" for="name">Nama lengkap</label>
+            <div class="input"><svg class="ico"><use href="#i-user"/></svg><input type="text" id="name" autocomplete="name" maxlength="80" required placeholder="Budi Santoso"></div>
+            <div class="err">Mohon isi nama Anda.</div>
+          </div>
+          <div class="field">
+            <label class="label" for="business">Nama usaha</label>
+            <div class="input"><svg class="ico"><use href="#i-store"/></svg><input type="text" id="business" autocomplete="organization" maxlength="100" required placeholder="Kopi Nusantara"></div>
+            <div class="err">Mohon isi nama usaha Anda.</div>
+          </div>
+          <div class="field">
+            <label class="label" for="email">Email</label>
+            <div class="input"><svg class="ico"><use href="#i-mail"/></svg><input type="email" id="email" autocomplete="email" inputmode="email" maxlength="120" required placeholder="nama@email.com"></div>
+            <div class="err">Mohon isi email yang valid. Link Google Meet dikirim ke sini.</div>
+          </div>
+          <div class="field">
+            <span class="label">Apa yang ingin Anda tingkatkan? <small>(opsional)</small></span>
+            <div class="chips">
+              <button type="button" class="chip" aria-pressed="false">Omzet penjualan</button>
+              <button type="button" class="chip" aria-pressed="false">Pelanggan baru</button>
+              <button type="button" class="chip" aria-pressed="false">Pembelian berulang</button>
+              <button type="button" class="chip" aria-pressed="false">Layanan pelanggan</button>
+              <button type="button" class="chip" aria-pressed="false">Branding</button>
+              <button type="button" class="chip" aria-pressed="false">Media sosial</button>
+              <button type="button" class="chip" aria-pressed="false">Efisiensi operasional</button>
+            </div>
+            <textarea id="question" maxlength="600" rows="2" aria-label="Catatan tambahan" placeholder="Ceritakan singkat bisnis atau tantangan Anda (opsional)"></textarea>
+          </div>
+          <div class="hp" aria-hidden="true"><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+          <button class="btn" type="submit">Booking Konsultasi Gratis <svg class="ico"><use href="#i-arrow"/></svg></button>
+          <p class="fine"><svg class="ico"><use href="#i-shield"/></svg>Gratis & tanpa komitmen. Data Anda aman.</p>
+        </form>
+
+        <!-- Step 2 -->
+        <div class="step" id="step2">
+          <button type="button" class="back" id="back1"><svg class="ico" style="width:15px;height:15px"><use href="#i-left"/></svg>Ubah data</button>
+          <div class="alert" id="alert2" role="alert"></div>
+          <div id="calWrap"><div class="skel"></div></div>
+          <div class="summary" id="summary" aria-live="polite"></div>
+          <button class="btn dark" type="button" id="confirmBtn" disabled>Konfirmasi Jadwal</button>
+          <p class="fine"><svg class="ico"><use href="#i-video"/></svg>Link Google Meet & undangan Calendar dikirim otomatis.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step done" id="step3" aria-live="polite">
+          <div class="burst"><div><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <h3>Jadwal Anda terkonfirmasi!</h3>
+          <p id="doneText">Undangan Google Calendar sudah dikirim ke email Anda.</p>
+          <div class="ticket" id="doneWhen"></div>
+          <a class="btn" id="meetBtn" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-video"/></svg>Buka Link Google Meet</a>
+          <a class="btn ghost" id="waDone" href="#" target="_blank" rel="noopener">Ada pertanyaan? Chat WhatsApp</a>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+</header>
+
+<!-- ================= WHO IT'S FOR ================= -->
+<section class="s">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">Untuk siapa</span>
+      <h2>Konsultasi ini cocok untuk Anda yang…</h2>
+      <p class="sub">Kami bermitra dengan UMKM Indonesia yang punya produk atau jasa berkualitas dan semangat untuk tumbuh.</p>
+    </div>
+    <div class="fit reveal">
+      <div><span class="n">1</span>Sudah memiliki usaha yang berjalan dan punya pelanggan</div>
+      <div><span class="n">2</span>Ingin menaikkan omzet, menambah pelanggan, atau memperluas pasar</div>
+      <div><span class="n">3</span>Belum punya anggaran atau tim untuk teknologi AI</div>
+      <div><span class="n">4</span>Terbuka untuk kerja sama melalui skema bagi hasil</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOPICS ================= -->
+<section class="s alt">
+  <div class="wrap">
+    <div class="reveal center">
+      <span class="kicker">Topik diskusi</span>
+      <h2>Yang bisa Anda bahas dalam 30 menit</h2>
+      <p class="sub">Bawa tantangan bisnis Anda. Kami bantu petakan di mana AI bisa memberi dampak paling besar.</p>
+    </div>
+    <div class="bento reveal">
+      <div class="tile wide dark"><div class="ic"><svg class="ico"><use href="#i-trend"/></svg></div><h3>Menaikkan penjualan</h3><p>Strategi mendapatkan pelanggan baru, menaikkan transaksi, dan mendorong pembelian berulang.</p></div>
+      <div class="tile wide lime"><div class="ic"><svg class="ico"><use href="#i-chat"/></svg></div><h3>AI Agent WhatsApp 24/7</h3><p>Menjawab pertanyaan, menawarkan produk, dan menindaklanjuti calon pembeli, bahkan saat Anda tidur.</p></div>
+      <div class="tile"><div class="ic"><svg class="ico"><use href="#i-spark"/></svg></div><h3>Konten & media sosial</h3><p>Konten promosi berpotensi viral yang menarik perhatian dan mendorong pembelian.</p></div>
+      <div class="tile"><div class="ic"><svg class="ico"><use href="#i-tag"/></svg></div><h3>Branding</h3><p>Identitas brand, desain, dan kemasan yang membuat produk lebih mudah dipilih.</p></div>
+      <div class="tile"><div class="ic"><svg class="ico"><use href="#i-zap"/></svg></div><h3>Efisiensi operasional</h3><p>Dokumen, SOP, keuangan, dan pengelolaan tim yang lebih rapi dengan bantuan AI.</p></div>
+      <div class="tile wide" style="grid-column:1/-1"><div class="ic"><svg class="ico"><use href="#i-pie"/></svg></div><h3>Bagaimana skema bagi hasil bekerja</h3><p>Kami siapkan teknologi dan tim ahli. Anda fokus menjalankan usaha. Kita bekerja sama melalui bagi hasil yang disepakati bersama. Persentasenya dibicarakan setelah kami mempelajari potensi bisnis Anda.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW ================= -->
+<section class="s">
+  <div class="wrap">
+    <div class="reveal center">
+      <span class="kicker">Cara kerja</span>
+      <h2>Tiga langkah, kurang dari satu menit</h2>
+    </div>
+    <div class="steps3 reveal">
+      <div><h3>Isi data singkat</h3><p>Nama, nama usaha, dan email. Tanpa proposal, tanpa dokumen.</p></div>
+      <div><h3>Pilih jadwal</h3><p>Klik tanggal dan jam yang cocok langsung dari kalender kami.</p></div>
+      <div><h3>Terima link Google Meet</h3><p>Konfirmasi & undangan Google Calendar langsung masuk ke email Anda.</p></div>
+    </div>
+    <div class="zero reveal">
+      <div><b>Rp0</b><span>Investasi teknologi</span><p>Tidak perlu membeli software atau membangun sistem AI sendiri.</p></div>
+      <div><b>Rp0</b><span>Biaya layanan</span><p>Tidak ada biaya pendaftaran, implementasi, atau langganan.</p></div>
+      <div><b class="grad" style="background-image:linear-gradient(100deg,var(--olive),#B5C653)">Bagi hasil</b><span>Model kemitraan</span><p>Kami tumbuh hanya jika bisnis Anda ikut tumbuh.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="s alt">
+  <div class="wrap">
+    <div class="reveal center">
+      <span class="kicker">FAQ</span>
+      <h2>Pertanyaan yang sering ditanyakan</h2>
+    </div>
+    <div class="faq reveal">
+      <details><summary>Apakah konsultasinya benar-benar gratis?<span class="pm"><svg class="ico"><use href="#i-plus"/></svg></span></summary><p>Ya. Konsultasi ini gratis dan tanpa kewajiban melanjutkan kerja sama. Jika cocok, UMKM.AI bekerja sama melalui skema bagi hasil, tanpa biaya investasi maupun biaya layanan.</p></details>
+      <details><summary>Apa yang perlu saya siapkan?<span class="pm"><svg class="ico"><use href="#i-plus"/></svg></span></summary><p>Tidak ada yang wajib. Cukup ceritakan produk atau jasa Anda, pelanggan Anda, dan tantangan yang sedang dihadapi.</p></details>
+      <details><summary>Bagaimana jika saya berhalangan?<span class="pm"><svg class="ico"><use href="#i-plus"/></svg></span></summary><p>Balas email undangan atau hubungi kami via WhatsApp untuk mengatur ulang jadwal.</p></details>
+      <details><summary>Apakah semua usaha bisa menjadi mitra?<span class="pm"><svg class="ico"><use href="#i-plus"/></svg></span></summary><p>Kami mengevaluasi potensi setiap bisnis terlebih dahulu. Dalam konsultasi, kami akan jujur menyampaikan apakah kemitraan bagi hasil cocok untuk usaha Anda.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="s">
+  <div class="wrap">
+    <div class="final reveal">
+      <span class="kicker" style="color:var(--lime)">Jangan tunggu</span>
+      <h2>Jangan tunggu sampai kompetitor Anda lebih maju</h2>
+      <p>Ambil slot konsultasi gratis Anda sekarang. Jadwal terbatas setiap minggunya.</p>
+      <a class="btn" href="#booking">Booking Konsultasi Gratis <svg class="ico"><use href="#i-arrow"/></svg></a>
+      <a class="wa2" id="waFinal" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg><span id="waFinalText">Atau chat WhatsApp</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>UMKM.AI</b> by PT AI Indonesia<br>Gedung 88 Kota Kasablanka, Lantai 32<br>Jl. Casablanca Raya Kav. 88, Jakarta Selatan 12870</div>
+    <div><a href="mailto:info@umkm.ai">info@umkm.ai</a><br><a id="waFoot" href="#" target="_blank" rel="noopener">WhatsApp</a><br><a href="https://umkm.ai/">umkm.ai</a></div>
+  </div>
+</footer>
+
+<div class="mobile-cta" id="mobileCta"><a class="btn" href="#booking">Booking Konsultasi Gratis <svg class="ico"><use href="#i-arrow"/></svg></a></div>
+
+<script>
+/* ======================= CONFIG ======================= */
+const CONFIG = {
+  // Web app URL from the Google Apps Script deployment (ends with /exec).
+  // Leave empty to run in demo mode with sample time slots.
+  API_URL: '',
+  WHATSAPP: '62816913649',          // 0816 913 649
+  WHATSAPP_DISPLAY: '0816 913 649',
+  HOST_LABEL: 'pendiri UMKM.AI',     // who the visitor meets
+  META_PIXEL_ID: '',                 // optional: fires PageView, Lead, Schedule
+  TZ: 'Asia/Jakarta',
+  SESSION_MINUTES: 30,
+};
+/* ====================================================== */
+
+const WA_TEXT = 'Halo UMKM.AI, saya tertarik untuk mengembangkan bisnis saya menggunakan teknologi AI tanpa biaya investasi dan biaya layanan, melalui skema kerja sama bagi hasil.\n\nMohon informasi lebih lanjut mengenai bagaimana UMKM.AI dapat membantu mengembangkan bisnis saya.';
+const waUrl = (text) => `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(text || WA_TEXT)}`;
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+['#waTop', '#waFoot', '#waDone', '#waFinal'].forEach((s) => { $(s).href = waUrl(); });
+$('#waFoot').textContent = 'WhatsApp ' + CONFIG.WHATSAPP_DISPLAY;
+$('#waFinalText').textContent = 'Atau chat WhatsApp ' + CONFIG.WHATSAPP_DISPLAY;
+$('#hostLabel').textContent = CONFIG.HOST_LABEL;
+const DEMO = !CONFIG.API_URL;
+if (DEMO) $('#demoBar').hidden = false;
+
+/* ---------- Meta Pixel (optional) ---------- */
+if (CONFIG.META_PIXEL_ID) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', CONFIG.META_PIXEL_ID); fbq('track', 'PageView');
+}
+const track = (ev, data) => { try { window.fbq && fbq('track', ev, data || {}); } catch (e) {} };
+
+/* ---------- Attribution (utm / fbclid from the ad) ---------- */
+const params = new URLSearchParams(location.search);
+const attribution = {};
+['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach((k) => { if (params.get(k)) attribution[k] = params.get(k).slice(0, 200); });
+
+/* ---------- Date helpers (all display in WIB) ---------- */
+const fmt = (opts) => new Intl.DateTimeFormat('id-ID', Object.assign({ timeZone: CONFIG.TZ }, opts));
+const dayKey = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: CONFIG.TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+const fmtTime = (d) => fmt({ hour: '2-digit', minute: '2-digit', hour12: false }).format(d).replace('.', ':');
+const fmtLongDate = (d) => fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+const fmtShortDate = (d) => fmt({ weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+
+/* ---------- Steps ---------- */
+const cardCopy = [
+  ['Amankan jadwal Anda', 'Isi data singkat, hanya 30 detik.'],
+  ['Pilih tanggal & jam', `Sesi ${CONFIG.SESSION_MINUTES} menit · Google Meet · WIB`],
+  ['Sampai jumpa di Google Meet!', 'Cek email Anda untuk undangannya.'],
+];
+function goStep(n) {
+  [1, 2, 3].forEach((i) => $('#step' + i).classList.toggle('active', i === n));
+  $$('.stepper li').forEach((el, i) => {
+    el.classList.toggle('on', i === n - 1);
+    el.classList.toggle('past', i < n - 1);
+    el.querySelector('.dot').textContent = i < n - 1 ? '✓' : i + 1;
+  });
+  $('#cardTitle').textContent = cardCopy[n - 1][0];
+  $('#cardSub').textContent = cardCopy[n - 1][1];
+  const top = $('#booking').getBoundingClientRect().top;
+  if (top < 70) $('#booking').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- Step 1: form ---------- */
+$$('.chip').forEach((c) => c.addEventListener('click', () => {
+  c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+}));
+
+const lead = {};
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+$('#step1').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const checks = [['name', (v) => v.length >= 2], ['business', (v) => v.length >= 2], ['email', (v) => EMAIL_RE.test(v)]];
+  let firstBad = null;
+  checks.forEach(([id, ok]) => {
+    const el = $('#' + id); const bad = !ok(el.value.trim());
+    el.closest('.field').classList.toggle('invalid', bad);
+    if (bad && !firstBad) firstBad = el;
+  });
+  if (firstBad) { firstBad.focus(); return; }
+
+  lead.name = $('#name').value.trim();
+  lead.business = $('#business').value.trim();
+  lead.email = $('#email').value.trim();
+  lead.topics = $$('.chip[aria-pressed=true]').map((c) => c.textContent);
+  lead.question = $('#question').value.trim();
+  lead.website = $('#website').value; // honeypot
+
+  track('Lead');
+  goStep(2);
+  ensureSlots();
+});
+['name', 'business', 'email'].forEach((id) => $('#' + id).addEventListener('input', (e) => e.target.closest('.field').classList.remove('invalid')));
+$('#back1').addEventListener('click', () => goStep(1));
+
+/* ---------- Step 2: calendar ---------- */
+let slotsByDay = new Map();   // 'YYYY-MM-DD' -> [Date]
+let allSlots = [];
+let slotsPromise = null;
+let view = null;              // {y, m}
+let selDay = null, selSlot = null;
+
+function fetchSlots() {
+  if (DEMO) return Promise.resolve(demoSlots());
+  return fetch(CONFIG.API_URL + '?action=slots')
+    .then((r) => r.json())
+    .then((j) => { if (!j.ok) throw new Error(j.error || 'failed'); return j.slots; });
+}
+function ensureSlots(force) {
+  if (!slotsPromise || force) {
+    $('#calWrap').innerHTML = '<div class="skel"></div>';
+    slotsPromise = fetchSlots().then((list) => {
+      allSlots = list.map((s) => new Date(s)).sort((a, b) => a - b);
+      slotsByDay = new Map();
+      allSlots.forEach((d) => {
+        const k = dayKey(d);
+        if (!slotsByDay.has(k)) slotsByDay.set(k, []);
+        slotsByDay.get(k).push(d);
+      });
+      if (selDay && !slotsByDay.has(selDay)) selDay = null;
+      selSlot = null;
+      if (!selDay) selDay = [...slotsByDay.keys()][0] || null;
+      const anchor = selDay || dayKey(new Date());
+      view = { y: +anchor.slice(0, 4), m: +anchor.slice(5, 7) - 1 };
+      showNextSlot();
+    }).catch((err) => { slotsPromise = null; throw err; });
+  }
+  slotsPromise.then(renderCal).catch(() => {
+    $('#calWrap').innerHTML = `<div class="empty">Maaf, jadwal belum bisa dimuat.<br><button type="button" class="back" style="margin:10px 0 0" onclick="ensureSlots(true)">↻ Coba lagi</button> atau <a href="${waUrl()}" target="_blank" rel="noopener">hubungi kami via WhatsApp</a>.</div>`;
+  });
+}
+
+function showNextSlot() {
+  if (!allSlots.length) return;
+  const d = allSlots[0];
+  $('#nextSlotText').textContent = `${fmtLongDate(d)} · ${fmtTime(d)} WIB`;
+  $('#nextSlot').classList.add('show');
+}
+
+function pickSlot(d) { selSlot = d; selDay = dayKey(d); view = { y: +selDay.slice(0, 4), m: +selDay.slice(5, 7) - 1 }; renderCal(); }
+
+function renderCal() {
+  const keys = [...slotsByDay.keys()];
+  if (!keys.length) {
+    $('#calWrap').innerHTML = `<div class="empty">Semua jadwal saat ini sudah penuh.<br><a href="${waUrl()}" target="_blank" rel="noopener">Hubungi kami via WhatsApp</a> untuk mengatur waktu lain.</div>`;
+    updateSummary(); return;
+  }
+  const todayK = dayKey(new Date());
+  const firstM = keys[0].slice(0, 7), lastM = keys[keys.length - 1].slice(0, 7);
+  const curM = `${view.y}-${String(view.m + 1).padStart(2, '0')}`;
+  const monthName = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(view.y, view.m, 1)));
+  const lead0 = (new Date(Date.UTC(view.y, view.m, 1)).getUTCDay() + 6) % 7; // Monday-first
+  const nDays = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate();
+
+  // Quick picks: first slot of the next 3 available days
+  const quick = keys.slice(0, 3).map((k) => slotsByDay.get(k)[0]);
+  const quickHtml = `<div class="quick"><div class="quick-t">Jadwal terdekat</div><div class="quick-row">` +
+    quick.map((d) => `<button type="button" class="qp${selSlot && +selSlot === +d ? ' sel' : ''}" data-t="${d.toISOString()}"><small>${fmtShortDate(d)}</small><b>${fmtTime(d)} WIB</b></button>`).join('') +
+    `</div></div>`;
+
+  let cells = '';
+  for (let i = 0; i < lead0; i++) cells += '<span></span>';
+  for (let d = 1; d <= nDays; d++) {
+    const k = `${curM}-${String(d).padStart(2, '0')}`;
+    const avail = slotsByDay.has(k);
+    const cls = ['day', avail && 'avail', k === selDay && 'sel', k === todayK && 'today'].filter(Boolean).join(' ');
+    const label = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(view.y, view.m, d)));
+    cells += `<button type="button" class="${cls}" data-k="${k}" ${avail ? '' : 'disabled'} aria-label="${label}${avail ? ', tersedia' : ''}"${k === selDay ? ' aria-pressed="true"' : ''}>${d}</button>`;
+  }
+
+  let times;
+  if (selDay && slotsByDay.has(selDay)) {
+    const list = slotsByDay.get(selDay);
+    times = `<div class="times-head"><b>${fmtLongDate(list[0])}</b><span>${list.length} slot</span></div><div class="times">` +
+      list.map((d) => `<button type="button" class="time${selSlot && +selSlot === +d ? ' sel' : ''}" data-t="${d.toISOString()}">${fmtTime(d)}</button>`).join('') +
+      '</div>';
+  } else {
+    times = '<div class="empty">Pilih tanggal yang bertanda titik hijau.</div>';
+  }
+
+  $('#calWrap').innerHTML = `${quickHtml}
+    <div class="cal">
+      <div class="cal-head">
+        <button type="button" class="navb" id="prevM" aria-label="Bulan sebelumnya" ${curM <= firstM ? 'disabled' : ''}><svg class="ico"><use href="#i-left"/></svg></button>
+        <strong>${monthName}</strong>
+        <button type="button" class="navb" id="nextM" aria-label="Bulan berikutnya" ${curM >= lastM ? 'disabled' : ''}><svg class="ico"><use href="#i-right"/></svg></button>
+      </div>
+      <div class="dow"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+      <div class="days">${cells}</div>
+    </div>
+    ${times}`;
+
+  $('#prevM').onclick = () => { view.m--; if (view.m < 0) { view.m = 11; view.y--; } renderCal(); };
+  $('#nextM').onclick = () => { view.m++; if (view.m > 11) { view.m = 0; view.y++; } renderCal(); };
+  $$('.day.avail').forEach((b) => b.onclick = () => { selDay = b.dataset.k; selSlot = null; renderCal(); });
+  $$('.time, .qp').forEach((b) => b.onclick = () => pickSlot(new Date(b.dataset.t)));
+  updateSummary();
+}
+
+function updateSummary() {
+  const s = $('#summary');
+  $('#confirmBtn').disabled = !selSlot;
+  if (!selSlot) { s.classList.remove('show'); return; }
+  const end = new Date(+selSlot + CONFIG.SESSION_MINUTES * 60000);
+  s.innerHTML = `<svg class="ico"><use href="#i-cal"/></svg><div><b>${fmtLongDate(selSlot)}</b><br>${fmtTime(selSlot)}–${fmtTime(end)} WIB · Google Meet</div>`;
+  s.classList.add('show');
+}
+
+/* ---------- Confirm booking ---------- */
+$('#confirmBtn').addEventListener('click', async () => {
+  if (!selSlot) return;
+  const btn = $('#confirmBtn'), alertBox = $('#alert2');
+  alertBox.classList.remove('show');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Mengonfirmasi…';
+  const payload = Object.assign({ action: 'book', start: selSlot.toISOString() }, lead, { attribution });
+  try {
+    const res = DEMO ? await demoBook(payload) : await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight on Apps Script
+      body: JSON.stringify(payload),
+    }).then((r) => r.json());
+
+    if (!res.ok) {
+      if (res.error === 'slot_taken') {
+        alertBox.textContent = 'Maaf, jam tersebut baru saja dipesan orang lain. Silakan pilih jam lain.';
+        alertBox.classList.add('show');
+        ensureSlots(true);
+        return;
+      }
+      throw new Error(res.error || 'failed');
+    }
+    showDone(res);
+  } catch (err) {
+    alertBox.innerHTML = `Maaf, terjadi kendala saat menyimpan jadwal. Silakan coba lagi, atau <a href="${waUrl()}" target="_blank" rel="noopener">hubungi kami via WhatsApp</a>.`;
+    alertBox.classList.add('show');
+  } finally {
+    btn.innerHTML = 'Konfirmasi Jadwal';
+    btn.disabled = !selSlot;
+  }
+});
+
+function showDone(res) {
+  const start = new Date(res.start), end = new Date(res.end);
+  $('#doneText').innerHTML = `Undangan Google Calendar & link Google Meet sudah dikirim ke <b>${escapeHtml(lead.email)}</b>.`;
+  $('#doneWhen').innerHTML = `
+    <div><svg class="ico"><use href="#i-cal"/></svg><span>Tanggal</span><b>${fmtLongDate(start)}</b></div>
+    <div><svg class="ico"><use href="#i-clock"/></svg><span>Jam</span><b>${fmtTime(start)}–${fmtTime(end)} WIB</b></div>
+    <div><svg class="ico"><use href="#i-video"/></svg><span>Meet</span><b>${res.meetLink ? escapeHtml(res.meetLink.replace('https://', '')) : 'Lihat email undangan'}</b></div>`;
+  if (res.meetLink) { $('#meetBtn').href = res.meetLink; $('#meetBtn').style.display = ''; }
+  else $('#meetBtn').style.display = 'none';
+  $('#waDone').href = waUrl(`Halo UMKM.AI, saya ${lead.name} dari ${lead.business}. Saya sudah booking konsultasi pada ${fmtLongDate(start)} pukul ${fmtTime(start)} WIB.`);
+  track('Schedule');
+  goStep(3);
+}
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* ---------- Demo mode (no API_URL) ---------- */
+function demoSlots() {
+  const out = [], now = Date.now();
+  for (let i = 0; i < 21; i++) {
+    const k = dayKey(new Date(now + i * 864e5)); const [y, m, d] = k.split('-').map(Number);
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    if (dow === 0 || dow === 6) continue;
+    for (let h = 9; h < 17; h += 0.5) {
+      const t = Date.UTC(y, m - 1, d, Math.floor(h) - 7, (h % 1) * 60);
+      if (t < now + 12 * 36e5) continue;
+      if ((d * 7 + h * 3) % 5 < 2) continue; // pretend some are busy
+      out.push(new Date(t).toISOString());
+    }
+  }
+  return new Promise((r) => setTimeout(() => r(out), 500));
+}
+function demoBook(p) {
+  const start = new Date(p.start);
+  return new Promise((r) => setTimeout(() => r({ ok: true, start: p.start, end: new Date(+start + CONFIG.SESSION_MINUTES * 60000).toISOString(), meetLink: 'https://meet.google.com/abc-defg-hij' }), 900));
+}
+
+/* ---------- Prefetch, sticky mobile CTA, scroll reveal ---------- */
+ensureSlots();
+const mobileCta = $('#mobileCta');
+new IntersectionObserver(([e]) => mobileCta.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 }).observe($('#booking'));
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+$$('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
