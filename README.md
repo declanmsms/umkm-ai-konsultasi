@@ -15,6 +15,7 @@ apps-script/appsscript.json
 3. They click **Konfirmasi Jadwal**. The backend then:
    - checks the slot again, with a lock, so two people can't book the same time
    - creates the event in your calendar with a **Google Meet link** and adds the visitor as a guest, so **Google emails them the Calendar invite**
+   - also invites everyone listed in the `ALWAYS_INVITE` script property (e.g. Dad) to every booking. They get the invite with the lead's details in the description. The visitor can't see the other guests.
    - sends them a branded **confirmation email** with the Meet link
    - emails **you** a "Booking baru" alert with their details and the ad source (utm/fbclid)
    - adds a row to a Google Sheet, if you set `SHEET_ID`
@@ -23,18 +24,19 @@ Until you connect the backend, the page runs in **demo mode** with sample times.
 
 ## Setup (about 10 minutes)
 
-Do this while signed in to **the Google account whose calendar should take the bookings** (Dad's).
+Do this while signed in to **your own Google account**. Bookings go on your calendar, and only times that are free in your calendar are offered.
 
 ### 1. Create the Apps Script project
 1. Go to <https://script.google.com> → **New project**. Name it `UMKM.AI Booking`.
 2. Replace the contents of `Code.gs` with `apps-script/Code.gs`.
 3. Open **Project Settings** (gear icon), tick **Show "appsscript.json" manifest file in editor**, then replace that file's contents with `apps-script/appsscript.json`. This turns on the Google Calendar API advanced service.
-4. Adjust `CONFIG` at the top of `Code.gs` if needed: working hours, days, slot length, holidays in `BLOCKED_DATES`, WhatsApp number, `NOTIFY_EMAIL`, `SHEET_ID`.
+4. In **Project Settings → Script Properties**, click **Add script property**. Set the name to `ALWAYS_INVITE` and the value to Dad's email. For more than one person, separate the emails with commas. This keeps the address out of the public GitHub repo.
+5. Adjust `CONFIG` at the top of `Code.gs` if needed: working hours, days, slot length, holidays in `BLOCKED_DATES`, WhatsApp number, `NOTIFY_EMAIL`, `SHEET_ID`.
 
 ### 2. Authorize and test
 1. In the function dropdown pick **testSetup** → **Run**.
 2. Approve the permissions: Calendar, send email as you, Sheets. Google shows "unverified app" because it's your own script. Click **Advanced → Go to UMKM.AI Booking**.
-3. The log should list available slots.
+3. The log should list Dad's email under "Always invited", followed by the available slots.
 
 ### 3. Deploy as a web app
 1. **Deploy → New deployment →** type **Web app**.
@@ -61,8 +63,9 @@ Then use that URL as the destination of the Meta ad. Add UTM tags so the source 
 
 ### 6. Do a real test booking
 Book a slot with your own email and check that:
-- the event appears in the calendar with a Meet link
+- the event appears in your calendar with a Meet link
 - the invite and the confirmation email arrive
+- Dad receives the Calendar invite too
 - the slot disappears from the page
 
 ## Meta ads tracking

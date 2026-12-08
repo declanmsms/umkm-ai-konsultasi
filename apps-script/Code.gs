@@ -31,6 +31,9 @@ const CONFIG = {
   WHATSAPP: '62816913649',
   WHATSAPP_DISPLAY: '0816 913 649',
   NOTIFY_EMAIL: '',                // where "new booking" alerts go; empty = the script owner
+  // Emails invited to EVERY booking (e.g. Dad). Kept out of this public file:
+  // set them in Project Settings → Script Properties → ALWAYS_INVITE (comma-separated).
+  ALWAYS_INVITE_PROPERTY: 'ALWAYS_INVITE',
   SHEET_ID: '',                    // optional: Google Sheet ID to log every booking
 };
 
@@ -164,7 +167,9 @@ function book_(data) {
       description: description,
       start: { dateTime: start.toISOString(), timeZone: CONFIG.TZ },
       end: { dateTime: end.toISOString(), timeZone: CONFIG.TZ },
-      attendees: [{ email: email, displayName: name }],
+      attendees: [{ email: email, displayName: name }].concat(
+        alwaysInvite_().filter(e => e !== email).map(e => ({ email: e }))
+      ),
       conferenceData: {
         createRequest: { requestId: Utilities.getUuid(), conferenceSolutionKey: { type: 'hangoutsMeet' } },
       },
@@ -196,6 +201,11 @@ function getMeetLink_(event) {
     ev = Calendar.Events.get(CONFIG.CALENDAR_ID, event.id);
   }
   return '';
+}
+
+function alwaysInvite_() {
+  const raw = PropertiesService.getScriptProperties().getProperty(CONFIG.ALWAYS_INVITE_PROPERTY) || '';
+  return raw.split(',').map(s => s.trim().toLowerCase()).filter(s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s));
 }
 
 function clean_(v, max) {
@@ -287,6 +297,7 @@ function logToSheet_(row) {
 
 function testSetup() {
   const slots = getSlots_();
+  console.log('Always invited: ' + (alwaysInvite_().join(', ') || '(none — set the ALWAYS_INVITE script property)'));
   console.log('Available slots: ' + slots.length);
   console.log(slots.slice(0, 5).join('\n'));
 }
