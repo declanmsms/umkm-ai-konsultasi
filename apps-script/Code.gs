@@ -181,8 +181,12 @@ function book_(data) {
     const meetLink = getMeetLink_(event);
     cache.put('b:' + email, '1', 600);
 
-    sendGuestEmail_({ name, business, email, start, end, meetLink });
-    notifyOwner_({ name, business, email, topics, question, start, meetLink, attrText, eventLink: event.htmlLink });
+    const title = CONFIG.EVENT_TITLE.replace('{business}', business);
+    const calLink = addToCalendarLink_(title, start, end, meetLink,
+      'Konsultasi gratis UMKM.AI (30 menit).' + (meetLink ? '\nGoogle Meet: ' + meetLink : ''));
+
+    sendGuestEmail_({ name, business, email, start, end, meetLink, calLink });
+    notifyOwner_({ name, business, email, topics, question, start, end, meetLink, attrText, calLink });
     logToSheet_([new Date(), start, name, business, email, topics.join(', '), question, meetLink, attrText]);
 
     return { ok: true, start: start.toISOString(), end: end.toISOString(), meetLink: meetLink };
@@ -201,6 +205,17 @@ function getMeetLink_(event) {
     ev = Calendar.Events.get(CONFIG.CALENDAR_ID, event.id);
   }
   return '';
+}
+
+/** Google Calendar "add event" link that works for anyone with a Google account. */
+function addToCalendarLink_(title, start, end, location, details) {
+  const f = d => Utilities.formatDate(d, 'UTC', "yyyyMMdd'T'HHmmss'Z'");
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    '&text=' + encodeURIComponent(title) +
+    '&dates=' + f(start) + '/' + f(end) +
+    '&ctz=' + encodeURIComponent(CONFIG.TZ) +
+    '&details=' + encodeURIComponent(details || '') +
+    '&location=' + encodeURIComponent(location || '');
 }
 
 function alwaysInvite_() {
@@ -229,6 +244,7 @@ function sendGuestEmail_(b) {
     ? '<a href="' + esc_(b.meetLink) + '" style="display:inline-block;background:#8A9A2E;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Gabung Google Meet</a>' +
       '<p style="font-size:13px;color:#6B7388;margin:10px 0 0">' + esc_(b.meetLink) + '</p>'
     : '<p>Link Google Meet ada di undangan Google Calendar yang kami kirim terpisah.</p>';
+  const addCal = '<p style="margin:14px 0 0"><a href="' + esc_(b.calLink) + '" style="color:#6F7D22;font-weight:700">+ Tambahkan ke Google Calendar</a></p>';
 
   const html =
     '<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#2A3042">' +
@@ -241,7 +257,7 @@ function sendGuestEmail_(b) {
     '<tr><td style="color:#6B7388;width:90px">Waktu</td><td><b>' + esc_(when) + '</b></td></tr>' +
     '<tr><td style="color:#6B7388">Durasi</td><td>' + CONFIG.SLOT_MINUTES + ' menit</td></tr>' +
     '<tr><td style="color:#6B7388">Tempat</td><td>Google Meet (online)</td></tr></table>' +
-    meet +
+    meet + addCal +
     '<p style="margin-top:22px"><b>Agar diskusi maksimal</b>, siapkan gambaran singkat produk/jasa Anda, siapa pelanggan Anda, dan tantangan terbesar bisnis Anda saat ini.</p>' +
     '<p>Undangan Google Calendar juga sudah kami kirim ke email ini. Perlu mengatur ulang jadwal? Balas email ini atau chat WhatsApp <a href="https://wa.me/' + CONFIG.WHATSAPP + '">' + CONFIG.WHATSAPP_DISPLAY + '</a>.</p>' +
     '<p>Sampai jumpa!<br><b>Tim UMKM.AI</b><br><span style="color:#6B7388;font-size:13px">UMKM.AI by PT AI Indonesia · umkm.ai</span></p>' +
@@ -249,6 +265,7 @@ function sendGuestEmail_(b) {
 
   const text = 'Halo ' + b.name + ',\n\nJadwal konsultasi gratis UMKM.AI untuk ' + b.business + ' terkonfirmasi.\n' +
     'Waktu: ' + when + '\nGoogle Meet: ' + (b.meetLink || 'lihat undangan Google Calendar') +
+    '\nTambahkan ke Google Calendar: ' + b.calLink +
     '\n\nPerlu mengatur ulang? Balas email ini atau WhatsApp ' + CONFIG.WHATSAPP_DISPLAY + '.\n\nTim UMKM.AI';
 
   MailApp.sendEmail({
@@ -263,21 +280,49 @@ function sendGuestEmail_(b) {
 function notifyOwner_(b) {
   const to = CONFIG.NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
   if (!to) return;
+  const when = fmtDate_(b.start) + ', ' + fmtTime_(b.start) + '–' + fmtTime_(b.end) + ' WIB';
+  const rows = [
+    ['Nama', esc_(b.name)],
+    ['Usaha', esc_(b.business)],
+    ['Email', '<a href="mailto:' + esc_(b.email) + '">' + esc_(b.email) + '</a>'],
+    ['Waktu', '<b>' + esc_(when) + '</b>'],
+    ['Ingin ditingkatkan', esc_(b.topics.join(', ') || '-')],
+    ['Catatan', esc_(b.question || '-')],
+    ['Meet', b.meetLink ? '<a href="' + esc_(b.meetLink) + '">' + esc_(b.meetLink.replace('https://', '')) + '</a>' : '-'],
+  ];
+  if (b.attrText) rows.push(['Sumber iklan', esc_(b.attrText).replace(/\n/g, '<br>')]);
+
+  const btn = (href, label, bg) => '<a href="' + esc_(href) + '" style="display:inline-block;background:' + bg +
+    ';color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;margin:0 8px 8px 0">' + label + '</a>';
+
+  const html =
+    '<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;color:#2A3042">' +
+    '<table style="width:100%;font-size:15px;border-collapse:collapse;margin-bottom:18px">' +
+    rows.map(r => '<tr><td style="color:#6B7388;padding:6px 12px 6px 0;vertical-align:top;white-space:nowrap">' + r[0] +
+      '</td><td style="padding:6px 0">' + r[1] + '</td></tr>').join('') +
+    '</table>' +
+    btn(b.calLink, 'Add to calendar', '#8A9A2E') +
+    (b.meetLink ? btn(b.meetLink, 'Join Google Meet', '#434D67') : '') +
+    '</div>';
+
+  const text = [
+    'Nama: ' + b.name,
+    'Usaha: ' + b.business,
+    'Email: ' + b.email,
+    'Waktu: ' + when,
+    'Ingin ditingkatkan: ' + (b.topics.join(', ') || '-'),
+    'Catatan: ' + (b.question || '-'),
+    'Meet: ' + (b.meetLink || '-'),
+    'Add to calendar: ' + b.calLink,
+    b.attrText ? '\nSumber iklan:\n' + b.attrText : '',
+  ].join('\n');
+
   MailApp.sendEmail({
     to: to,
     replyTo: b.email,
     subject: 'Booking baru: ' + b.business + ' — ' + fmtDate_(b.start) + ' ' + fmtTime_(b.start) + ' WIB',
-    body: [
-      'Nama: ' + b.name,
-      'Usaha: ' + b.business,
-      'Email: ' + b.email,
-      'Waktu: ' + fmtDate_(b.start) + ' ' + fmtTime_(b.start) + ' WIB',
-      'Ingin ditingkatkan: ' + (b.topics.join(', ') || '-'),
-      'Catatan: ' + (b.question || '-'),
-      'Meet: ' + (b.meetLink || '-'),
-      'Event: ' + (b.eventLink || '-'),
-      b.attrText ? '\nSumber iklan:\n' + b.attrText : '',
-    ].join('\n'),
+    body: text,
+    htmlBody: html,
     name: 'UMKM.AI Booking',
   });
 }
