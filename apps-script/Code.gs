@@ -198,7 +198,7 @@ function book_(data) {
 function getMeetLink_(event) {
   let ev = event;
   // Meet creation is usually instant, but can briefly be "pending".
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 8; i++) {
     const link = ev.hangoutLink || (((ev.conferenceData || {}).entryPoints || []).find(p => p.entryPointType === 'video') || {}).uri;
     if (link) return link;
     Utilities.sleep(1000);
@@ -241,8 +241,7 @@ function esc_(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<
 function sendGuestEmail_(b) {
   const when = fmtDate_(b.start) + ', ' + fmtTime_(b.start) + '–' + fmtTime_(b.end) + ' WIB';
   const meet = b.meetLink
-    ? '<a href="' + esc_(b.meetLink) + '" style="display:inline-block;background:#8A9A2E;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Gabung Google Meet</a>' +
-      '<p style="font-size:13px;color:#6B7388;margin:10px 0 0">' + esc_(b.meetLink) + '</p>'
+    ? '<a href="' + esc_(b.meetLink) + '" style="display:inline-block;background:#8A9A2E;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Gabung Google Meet</a>'
     : '<p>Link Google Meet ada di undangan Google Calendar yang kami kirim terpisah.</p>';
   const addCal = '<p style="margin:14px 0 0"><a href="' + esc_(b.calLink) + '" style="color:#6F7D22;font-weight:700">+ Tambahkan ke Google Calendar</a></p>';
 
@@ -256,7 +255,9 @@ function sendGuestEmail_(b) {
     '<table style="width:100%;background:#F7F8FA;border-radius:10px;padding:12px;font-size:15px;margin:12px 0 18px">' +
     '<tr><td style="color:#6B7388;width:90px">Waktu</td><td><b>' + esc_(when) + '</b></td></tr>' +
     '<tr><td style="color:#6B7388">Durasi</td><td>' + CONFIG.SLOT_MINUTES + ' menit</td></tr>' +
-    '<tr><td style="color:#6B7388">Tempat</td><td>Google Meet (online)</td></tr></table>' +
+    '<tr><td style="color:#6B7388">Tempat</td><td>Google Meet (online)</td></tr>' +
+    (b.meetLink ? '<tr><td style="color:#6B7388;vertical-align:top">Link Meet</td><td><a href="' + esc_(b.meetLink) + '" style="color:#6F7D22;font-weight:700;word-break:break-all">' + esc_(b.meetLink) + '</a></td></tr>' : '') +
+    '</table>' +
     meet + addCal +
     '<p style="margin-top:22px"><b>Agar diskusi maksimal</b>, siapkan gambaran singkat produk/jasa Anda, siapa pelanggan Anda, dan tantangan terbesar bisnis Anda saat ini.</p>' +
     '<p>Undangan Google Calendar juga sudah kami kirim ke email ini. Perlu mengatur ulang jadwal? Balas email ini atau chat WhatsApp <a href="https://wa.me/' + CONFIG.WHATSAPP + '">' + CONFIG.WHATSAPP_DISPLAY + '</a>.</p>' +
