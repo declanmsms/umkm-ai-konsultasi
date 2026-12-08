@@ -11,7 +11,7 @@ apps-script/appsscript.json
 ## How it works
 
 1. The visitor enters their name, business name, email and (optionally) what they want help with.
-2. They click **Booking Konsultasi Gratis** and see a calendar. Only times that are free in your Google Calendar can be picked: weekdays 09:00–17:00 WIB, 30-minute slots, 15 minutes of buffer around your existing events, at least 12 hours' notice.
+2. They click **Booking Konsultasi Gratis** and see a calendar. Only times that are free in your Google Calendar can be picked: weekdays 10:00–18:00 WIB, 30-minute meetings starting on the hour (10:00 … 17:00) so every meeting has a 30-minute grace period, 30 minutes of buffer around your existing events, at least 12 hours' notice.
 3. They click **Konfirmasi Jadwal**. The backend then:
    - checks the slot again, with a lock, so two people can't book the same time
    - creates the event in your calendar with a **Google Meet link** and adds the visitor as a guest, so **Google emails them the Calendar invite**

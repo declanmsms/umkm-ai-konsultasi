@@ -18,10 +18,10 @@ const CONFIG = {
   TZ_OFFSET_MIN: 7 * 60,           // WIB = UTC+7, no daylight saving
 
   WORK_DAYS: [1, 2, 3, 4, 5],      // 0=Sun … 6=Sat
-  WORK_START: '09:00',
-  WORK_END: '17:00',
-  SLOT_MINUTES: 30,
-  BUFFER_MINUTES: 15,              // free gap kept before/after existing events
+  WORK_START: '10:00',             // WIB
+  WORK_END: '18:00',               // WIB; a meeting plus its grace period must end by then
+  SLOT_MINUTES: 30,                // meeting length
+  BUFFER_MINUTES: 30,              // grace period after each meeting, and free gap kept before/after existing events
   MIN_NOTICE_HOURS: 12,            // earliest bookable time from now
   DAYS_AHEAD: 21,                  // how far ahead visitors can book
   BLOCKED_DATES: [],               // e.g. ['2026-12-25', '2027-01-01'] (holidays)
@@ -77,6 +77,7 @@ function getSlots_() {
   const off = CONFIG.TZ_OFFSET_MIN * 60000;
   const slotMs = CONFIG.SLOT_MINUTES * 60000;
   const bufMs = CONFIG.BUFFER_MINUTES * 60000;
+  const stepMs = slotMs + bufMs;                           // 30 min meeting + 30 min grace = hourly slots
   const earliest = now + CONFIG.MIN_NOTICE_HOURS * 3600000;
   const rangeEnd = now + (CONFIG.DAYS_AHEAD + 1) * 86400000;
   const busy = getBusy_(new Date(now), new Date(rangeEnd));
@@ -93,7 +94,7 @@ function getSlots_() {
 
     const dayStart = Date.UTC(y, m, d, sh, sm) - off;
     const dayEnd = Date.UTC(y, m, d, eh, em) - off;
-    for (let t = dayStart; t + slotMs <= dayEnd; t += slotMs) {
+    for (let t = dayStart; t + stepMs <= dayEnd; t += stepMs) {
       if (t < earliest) continue;
       const clash = busy.some(b => t < b.end + bufMs && t + slotMs > b.start - bufMs);
       if (!clash) slots.push(new Date(t).toISOString());
