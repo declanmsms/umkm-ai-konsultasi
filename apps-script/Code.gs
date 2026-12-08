@@ -179,15 +179,16 @@ function book_(data) {
       guestsCanSeeOtherGuests: false,
     }, CONFIG.CALENDAR_ID, { conferenceDataVersion: 1, sendUpdates: 'all' }); // sendUpdates -> Google emails the invite
 
-    const meetLink = getMeetLink_(event);
+    const meet = getMeet_(event);
+    const meetLink = meet.link || '';
     cache.put('b:' + email, '1', 600);
 
     const title = CONFIG.EVENT_TITLE.replace('{business}', business);
     const calLink = addToCalendarLink_(title, start, end, meetLink,
       'Konsultasi gratis UMKM.AI (30 menit).' + (meetLink ? '\nGoogle Meet: ' + meetLink : ''));
 
-    sendGuestEmail_({ name, business, email, start, end, meetLink, calLink });
-    notifyOwner_({ name, business, email, topics, question, start, end, meetLink, attrText, calLink });
+    sendGuestEmail_({ name, business, email, start, end, title, meet, calLink });
+    notifyOwner_({ name, business, email, topics, question, start, end, meetLink, meet, attrText, calLink });
     logToSheet_([new Date(), start, name, business, email, topics.join(', '), question, meetLink, attrText]);
 
     return { ok: true, start: start.toISOString(), end: end.toISOString(), meetLink: meetLink };
@@ -196,16 +197,30 @@ function book_(data) {
   }
 }
 
-function getMeetLink_(event) {
+/** Waits for Google Meet to be ready and returns its join details. */
+function getMeet_(event) {
   let ev = event;
   // Meet creation is usually instant, but can briefly be "pending".
   for (let i = 0; i < 8; i++) {
-    const link = ev.hangoutLink || (((ev.conferenceData || {}).entryPoints || []).find(p => p.entryPointType === 'video') || {}).uri;
-    if (link) return link;
+    const eps = (ev.conferenceData || {}).entryPoints || [];
+    const video = eps.find(p => p.entryPointType === 'video') || {};
+    const link = ev.hangoutLink || video.uri;
+    if (link) {
+      const phone = eps.find(p => p.entryPointType === 'phone') || {};
+      const more = eps.find(p => p.entryPointType === 'more') || {};
+      return {
+        link: link,
+        code: video.meetingCode || (ev.conferenceData || {}).conferenceId || link.split('/').pop(),
+        phone: phone.label || (phone.uri || '').replace(/^tel:/, ''),
+        phoneUri: phone.uri || '',
+        pin: phone.pin || phone.accessCode || '',
+        more: more.uri || '',
+      };
+    }
     Utilities.sleep(1000);
     ev = Calendar.Events.get(CONFIG.CALENDAR_ID, event.id);
   }
-  return '';
+  return {};
 }
 
 /** Google Calendar "add event" link that works for anyone with a Google account. */
@@ -240,49 +255,155 @@ function fmtTime_(d) { return Utilities.formatDate(d, CONFIG.TZ, 'HH:mm'); }
 function esc_(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 function sendGuestEmail_(b) {
-  const when = fmtDate_(b.start) + ', ' + fmtTime_(b.start) + '–' + fmtTime_(b.end) + ' WIB';
-  const meet = b.meetLink
-    ? '<a href="' + esc_(b.meetLink) + '" style="display:inline-block;background:#8A9A2E;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Gabung Google Meet</a>'
-    : '<p>Link Google Meet ada di undangan Google Calendar yang kami kirim terpisah.</p>';
-  const addCal = '<p style="margin:14px 0 0"><a href="' + esc_(b.calLink) + '" style="color:#6F7D22;font-weight:700">+ Tambahkan ke Google Calendar</a></p>';
+  const m = b.meet || {};
+  const date = fmtDate_(b.start);
+  const time = fmtTime_(b.start) + ' - ' + fmtTime_(b.end) + ' WIB';
+  const when = date + ', ' + time;
+  const shareText = shareText_(b.title, when, m);
+  const waShare = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+  const mailShare = 'mailto:?subject=' + encodeURIComponent(b.title + ' — ' + when) + '&body=' + encodeURIComponent(shareText);
+  const outlook = outlookLink_(b.title, b.start, b.end, m.link, 'Konsultasi gratis UMKM.AI.' + (m.link ? '\nGoogle Meet: ' + m.link : ''));
+
+  const F = 'font-family:Arial,Helvetica,sans-serif;';
+  const label = t => '<div style="' + F + 'font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8A90A2;font-weight:700;margin:0 0 6px">' + t + '</div>';
+  const btn = (href, text, bg, color, border) => '<a href="' + esc_(href) + '" style="' + F + 'display:inline-block;background:' + bg + ';color:' + color +
+    ';text-decoration:none;font-weight:700;font-size:14px;padding:11px 16px;border-radius:10px;margin:0 6px 8px 0;border:1px solid ' + (border || bg) + '">' + text + '</a>';
+  const row = (k, v) => '<tr><td style="' + F + 'color:#8A90A2;font-size:13px;padding:5px 14px 5px 0;white-space:nowrap;vertical-align:top">' + k +
+    '</td><td style="' + F + 'font-size:14px;color:#1F2433;padding:5px 0">' + v + '</td></tr>';
+
+  const meetCard = m.link
+    ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6EA;border:1px solid #DDE3BF;border-radius:14px;margin:0 0 18px"><tr><td style="padding:20px 22px">' +
+        label('Google Meet') +
+        '<a href="' + esc_(m.link) + '" style="' + F + 'display:block;background:#8A9A2E;color:#fff;text-align:center;text-decoration:none;font-weight:700;font-size:16px;padding:14px 18px;border-radius:11px;margin:4px 0 16px">Gabung Google Meet</a>' +
+        '<table role="presentation" cellpadding="0" cellspacing="0">' +
+          row('Link', '<a href="' + esc_(m.link) + '" style="color:#5E6B1C;font-weight:700;word-break:break-all">' + esc_(m.link.replace('https://', '')) + '</a>') +
+          (m.code ? row('Kode meeting', '<b style="letter-spacing:.04em">' + esc_(m.code) + '</b>') : '') +
+          (m.phone ? row('Gabung via telepon', '<a href="' + esc_(m.phoneUri || ('tel:' + m.phone)) + '" style="color:#1F2433;text-decoration:none">' + esc_(m.phone) + '</a>' + (m.pin ? '<br><span style="color:#6B7388">PIN: <b style="color:#1F2433">' + esc_(m.pin) + '#</b></span>' : '')) : '') +
+          (m.more ? row('', '<a href="' + esc_(m.more) + '" style="color:#5E6B1C;font-size:13px">Nomor telepon lainnya</a>') : '') +
+        '</table>' +
+      '</td></tr></table>'
+    : '<p style="' + F + 'font-size:14px">Link Google Meet ada di undangan Google Calendar yang kami kirim terpisah.</p>';
+
+  const shareCard = m.link
+    ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E3E6EC;border-radius:14px;margin:0 0 18px"><tr><td style="padding:18px 22px">' +
+        label('Bagikan ke tim Anda') +
+        '<p style="' + F + 'font-size:14px;color:#4A5165;margin:0 0 12px">Ingin mengajak rekan atau partner bisnis? Teruskan detail meeting ini:</p>' +
+        btn(waShare, 'Bagikan via WhatsApp', '#25D366', '#fff') +
+        btn(mailShare, 'Bagikan via Email', '#fff', '#1F2433', '#D5D9E2') +
+        '<div style="' + F + 'background:#F7F8FA;border-radius:10px;padding:12px 14px;margin-top:6px;font-size:13px;color:#4A5165;line-height:1.55;white-space:pre-line">' + esc_(shareText) + '</div>' +
+      '</td></tr></table>'
+    : '';
+
+  const calCard =
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E3E6EC;border-radius:14px;margin:0 0 18px"><tr><td style="padding:18px 22px">' +
+      label('Simpan ke kalender') +
+      btn(b.calLink, 'Google Calendar', '#434D67', '#fff') +
+      btn(outlook, 'Outlook', '#fff', '#1F2433', '#D5D9E2') +
+      '<p style="' + F + 'font-size:12.5px;color:#8A90A2;margin:4px 0 0">Pakai Apple Calendar? Buka lampiran <b>konsultasi-umkm-ai.ics</b>. Undangan Google Calendar juga sudah kami kirim ke email ini.</p>' +
+    '</td></tr></table>';
 
   const html =
-    '<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#2A3042">' +
-    '<div style="background:#434D67;color:#fff;padding:20px 24px;border-radius:14px 14px 0 0">' +
-    '<div style="font-size:20px;font-weight:700">Jadwal konsultasi Anda terkonfirmasi</div></div>' +
-    '<div style="border:1px solid #E3E6EC;border-top:0;padding:24px;border-radius:0 0 14px 14px">' +
-    '<p>Halo ' + esc_(b.name) + ',</p>' +
-    '<p>Terima kasih telah booking konsultasi gratis bersama UMKM.AI untuk <b>' + esc_(b.business) + '</b>. Berikut detailnya:</p>' +
-    '<table style="width:100%;background:#F7F8FA;border-radius:10px;padding:12px;font-size:15px;margin:12px 0 18px">' +
-    '<tr><td style="color:#6B7388;width:90px">Waktu</td><td><b>' + esc_(when) + '</b></td></tr>' +
-    '<tr><td style="color:#6B7388">Durasi</td><td>' + CONFIG.SLOT_MINUTES + ' menit</td></tr>' +
-    '<tr><td style="color:#6B7388">Tempat</td><td>Google Meet (online)</td></tr>' +
-    (b.meetLink ? '<tr><td style="color:#6B7388;vertical-align:top">Link Meet</td><td><a href="' + esc_(b.meetLink) + '" style="color:#6F7D22;font-weight:700;word-break:break-all">' + esc_(b.meetLink) + '</a></td></tr>' : '') +
-    '</table>' +
-    meet + addCal +
-    '<p style="margin-top:22px"><b>Agar diskusi maksimal</b>, siapkan gambaran singkat produk/jasa Anda, siapa pelanggan Anda, dan tantangan terbesar bisnis Anda saat ini.</p>' +
-    '<p>Undangan Google Calendar juga sudah kami kirim ke email ini. Perlu mengatur ulang jadwal? Balas email ini atau chat WhatsApp <a href="https://wa.me/' + CONFIG.WHATSAPP + '">' + CONFIG.WHATSAPP_DISPLAY + '</a>.</p>' +
-    '<p>Sampai jumpa!<br><b>Tim UMKM.AI</b><br><span style="color:#6B7388;font-size:13px">UMKM.AI by PT AI Indonesia · umkm.ai</span></p>' +
-    '</div></div>';
+    '<div style="background:#EEF0F4;padding:24px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden">' +
+    // Header
+    '<tr><td style="background:#141826;padding:22px 26px">' +
+      '<img src="https://umkm.ai/images/live/umkmai-logo4.png" alt="UMKM.AI" height="28" style="display:block;height:28px;border:0">' +
+    '</td></tr>' +
+    '<tr><td style="background:#141826;padding:4px 26px 26px">' +
+      '<div style="' + F + 'display:inline-block;background:rgba(138,154,46,.18);color:#C9D67A;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px">&#10003; Booking terkonfirmasi</div>' +
+      '<div style="' + F + 'color:#fff;font-size:24px;font-weight:700;line-height:1.3;margin:12px 0 4px">Sampai jumpa di Google Meet, ' + esc_(b.name.split(' ')[0]) + '!</div>' +
+      '<div style="' + F + 'color:#AEB4C6;font-size:14px">Konsultasi gratis untuk <b style="color:#fff">' + esc_(b.business) + '</b></div>' +
+    '</td></tr>' +
+    // Body
+    '<tr><td style="padding:24px 26px 8px">' +
+      // When
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E3E6EC;border-radius:14px;margin:0 0 18px"><tr><td style="padding:18px 22px">' +
+        label('Jadwal') +
+        '<div style="' + F + 'font-size:18px;font-weight:700;color:#1F2433">' + esc_(date) + '</div>' +
+        '<div style="' + F + 'font-size:22px;font-weight:700;color:#6F7D22;margin:2px 0 10px">' + esc_(time) + '</div>' +
+        '<table role="presentation" cellpadding="0" cellspacing="0">' +
+          row('Durasi', CONFIG.SLOT_MINUTES + ' menit') +
+          row('Topik', esc_(b.title)) +
+          row('Tempat', 'Online via Google Meet') +
+        '</table>' +
+      '</td></tr></table>' +
+      meetCard + shareCard + calCard +
+      // Prep
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr><td style="padding:0 2px">' +
+        label('Persiapan singkat') +
+        '<ul style="' + F + 'font-size:14px;color:#4A5165;line-height:1.7;margin:0;padding-left:18px">' +
+          '<li>Gambaran produk/jasa dan siapa pelanggan Anda</li>' +
+          '<li>Tantangan terbesar bisnis Anda saat ini</li>' +
+          '<li>Gabung 5 menit lebih awal; gunakan Chrome atau aplikasi Google Meet</li>' +
+        '</ul>' +
+      '</td></tr></table>' +
+      '<p style="' + F + 'font-size:14px;color:#4A5165;line-height:1.6">Perlu mengatur ulang jadwal? Balas email ini atau chat WhatsApp <a href="https://wa.me/' + CONFIG.WHATSAPP + '" style="color:#5E6B1C;font-weight:700">' + CONFIG.WHATSAPP_DISPLAY + '</a>.</p>' +
+      '<p style="' + F + 'font-size:14px;color:#1F2433;margin:18px 0 6px">Salam,<br><b>Tim UMKM.AI</b></p>' +
+    '</td></tr>' +
+    '<tr><td style="' + F + 'background:#F7F8FA;padding:16px 26px;font-size:12px;color:#8A90A2">UMKM.AI by PT AI Indonesia · <a href="https://umkm.ai" style="color:#8A90A2">umkm.ai</a></td></tr>' +
+    '</table></div>';
 
-  const text = 'Halo ' + b.name + ',\n\nJadwal konsultasi gratis UMKM.AI untuk ' + b.business + ' terkonfirmasi.\n' +
-    'Waktu: ' + when + '\nGoogle Meet: ' + (b.meetLink || 'lihat undangan Google Calendar') +
-    '\nTambahkan ke Google Calendar: ' + b.calLink +
-    '\n\nPerlu mengatur ulang? Balas email ini atau WhatsApp ' + CONFIG.WHATSAPP_DISPLAY + '.\n\nTim UMKM.AI';
+  const text = 'Halo ' + b.name + ',\n\nBooking konsultasi gratis UMKM.AI untuk ' + b.business + ' terkonfirmasi.\n\n' +
+    shareText +
+    '\n\nSimpan ke Google Calendar: ' + b.calLink +
+    '\n\nPerlu mengatur ulang? Balas email ini atau WhatsApp ' + CONFIG.WHATSAPP_DISPLAY + '.\n\nSalam,\nTim UMKM.AI';
 
   MailApp.sendEmail({
     to: b.email,
-    subject: 'Terkonfirmasi: Konsultasi Gratis UMKM.AI — ' + fmtDate_(b.start) + ' ' + fmtTime_(b.start) + ' WIB',
+    subject: 'Terkonfirmasi: Konsultasi Gratis UMKM.AI — ' + date + ', ' + time,
     body: text,
     htmlBody: html,
     name: CONFIG.HOST_NAME,
+    attachments: [icsBlob_(b.title, b.start, b.end, m.link, shareText)],
   });
+}
+
+/** Plain-text meeting details a guest can forward to colleagues. */
+function shareText_(title, when, m) {
+  return [
+    title,
+    when,
+    '',
+    m.link ? 'Gabung Google Meet: ' + m.link : 'Google Meet: lihat undangan Google Calendar',
+    m.code ? 'Kode meeting: ' + m.code : '',
+    m.phone ? 'Gabung via telepon: ' + m.phone + (m.pin ? ' (PIN: ' + m.pin + '#)' : '') : '',
+    m.more ? 'Nomor telepon lainnya: ' + m.more : '',
+  ].filter((l, i) => l || i === 2).join('\n');
+}
+
+function outlookLink_(title, start, end, location, body) {
+  return 'https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent' +
+    '&subject=' + encodeURIComponent(title) +
+    '&startdt=' + encodeURIComponent(start.toISOString()) +
+    '&enddt=' + encodeURIComponent(end.toISOString()) +
+    '&location=' + encodeURIComponent(location || 'Google Meet') +
+    '&body=' + encodeURIComponent(body || '');
+}
+
+function icsBlob_(title, start, end, location, description) {
+  const f = d => Utilities.formatDate(d, 'UTC', "yyyyMMdd'T'HHmmss'Z'");
+  const e = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//UMKM.AI//Booking//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    'UID:' + Utilities.getUuid() + '@umkm.ai',
+    'DTSTAMP:' + f(new Date()),
+    'DTSTART:' + f(start),
+    'DTEND:' + f(end),
+    'SUMMARY:' + e(title),
+    'LOCATION:' + e(location || 'Google Meet'),
+    location ? 'URL:' + location : '',
+    'DESCRIPTION:' + e(description),
+    'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(title), 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR',
+  ].filter(Boolean).join('\r\n');
+  return Utilities.newBlob(ics, 'text/calendar', 'konsultasi-umkm-ai.ics');
 }
 
 function notifyOwner_(b) {
   const to = CONFIG.NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
   if (!to) return;
-  const when = fmtDate_(b.start) + ', ' + fmtTime_(b.start) + '–' + fmtTime_(b.end) + ' WIB';
+  const when = fmtDate_(b.start) + ', ' + fmtTime_(b.start) + ' - ' + fmtTime_(b.end) + ' WIB';
   const rows = [
     ['Nama', esc_(b.name)],
     ['Usaha', esc_(b.business)],
@@ -291,7 +412,9 @@ function notifyOwner_(b) {
     ['Ingin ditingkatkan', esc_(b.topics.join(', ') || '-')],
     ['Catatan', esc_(b.question || '-')],
     ['Meet', b.meetLink ? '<a href="' + esc_(b.meetLink) + '">' + esc_(b.meetLink.replace('https://', '')) + '</a>' : '-'],
+    ['Kode meeting', esc_((b.meet || {}).code || '-')],
   ];
+  if ((b.meet || {}).phone) rows.push(['Telepon', esc_(b.meet.phone) + (b.meet.pin ? ' · PIN ' + esc_(b.meet.pin) + '#' : '')]);
   if (b.attrText) rows.push(['Sumber iklan', esc_(b.attrText).replace(/\n/g, '<br>')]);
 
   const btn = (href, label, bg) => '<a href="' + esc_(href) + '" style="display:inline-block;background:' + bg +
