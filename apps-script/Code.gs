@@ -206,15 +206,9 @@ function getMeet_(event) {
     const video = eps.find(p => p.entryPointType === 'video') || {};
     const link = ev.hangoutLink || video.uri;
     if (link) {
-      const phone = eps.find(p => p.entryPointType === 'phone') || {};
-      const more = eps.find(p => p.entryPointType === 'more') || {};
       return {
         link: link,
         code: video.meetingCode || (ev.conferenceData || {}).conferenceId || link.split('/').pop(),
-        phone: phone.label || (phone.uri || '').replace(/^tel:/, ''),
-        phoneUri: phone.uri || '',
-        pin: phone.pin || phone.accessCode || '',
-        more: more.uri || '',
       };
     }
     Utilities.sleep(1000);
@@ -278,8 +272,6 @@ function sendGuestEmail_(b) {
         '<table role="presentation" cellpadding="0" cellspacing="0">' +
           row('Link', '<a href="' + esc_(m.link) + '" style="color:#5E6B1C;font-weight:700;word-break:break-all">' + esc_(m.link.replace('https://', '')) + '</a>') +
           (m.code ? row('Kode meeting', '<b style="letter-spacing:.04em">' + esc_(m.code) + '</b>') : '') +
-          (m.phone ? row('Gabung via telepon', '<a href="' + esc_(m.phoneUri || ('tel:' + m.phone)) + '" style="color:#1F2433;text-decoration:none">' + esc_(m.phone) + '</a>' + (m.pin ? '<br><span style="color:#6B7388">PIN: <b style="color:#1F2433">' + esc_(m.pin) + '#</b></span>' : '')) : '') +
-          (m.more ? row('', '<a href="' + esc_(m.more) + '" style="color:#5E6B1C;font-size:13px">Nomor telepon lainnya</a>') : '') +
         '</table>' +
       '</td></tr></table>'
     : '<p style="' + F + 'font-size:14px">Link Google Meet ada di undangan Google Calendar yang kami kirim terpisah.</p>';
@@ -366,8 +358,6 @@ function shareText_(title, when, m) {
     '',
     m.link ? 'Gabung Google Meet: ' + m.link : 'Google Meet: lihat undangan Google Calendar',
     m.code ? 'Kode meeting: ' + m.code : '',
-    m.phone ? 'Gabung via telepon: ' + m.phone + (m.pin ? ' (PIN: ' + m.pin + '#)' : '') : '',
-    m.more ? 'Nomor telepon lainnya: ' + m.more : '',
   ].filter((l, i) => l || i === 2).join('\n');
 }
 
@@ -414,7 +404,6 @@ function notifyOwner_(b) {
     ['Meet', b.meetLink ? '<a href="' + esc_(b.meetLink) + '">' + esc_(b.meetLink.replace('https://', '')) + '</a>' : '-'],
     ['Kode meeting', esc_((b.meet || {}).code || '-')],
   ];
-  if ((b.meet || {}).phone) rows.push(['Telepon', esc_(b.meet.phone) + (b.meet.pin ? ' · PIN ' + esc_(b.meet.pin) + '#' : '')]);
   if (b.attrText) rows.push(['Sumber iklan', esc_(b.attrText).replace(/\n/g, '<br>')]);
 
   const btn = (href, label, bg) => '<a href="' + esc_(href) + '" style="display:inline-block;background:' + bg +
