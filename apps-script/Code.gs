@@ -460,3 +460,97 @@ function testSetup() {
   console.log('Available slots: ' + slots.length);
   console.log(slots.slice(0, 5).join('\n'));
 }
+
+/* ============================ Reminders ============================ */
+
+/**
+ * Run from the editor (or a time-driven trigger): emails a styled reminder to every
+ * guest of a booking that starts within the next REMINDER_HOURS hours.
+ */
+const REMINDER_HOURS = 3;
+function sendReminders() {
+  const now = new Date();
+  const until = new Date(now.getTime() + REMINDER_HOURS * 3600000);
+  const res = Calendar.Events.list(CONFIG.CALENDAR_ID, {
+    timeMin: now.toISOString(), timeMax: until.toISOString(), singleEvents: true, orderBy: 'startTime',
+  });
+  const skip = alwaysInvite_();
+  let sent = 0;
+  (res.items || []).filter(ev => (ev.summary || '').indexOf('Konsultasi Gratis UMKM.AI') === 0).forEach(ev => {
+    const start = new Date(ev.start.dateTime), end = new Date(ev.end.dateTime);
+    const nameMatch = /Nama: (.+)/.exec(ev.description || '');
+    const meet = getMeet_(ev);
+    (ev.attendees || []).filter(a => !a.self && !a.organizer && skip.indexOf((a.email || '').toLowerCase()) === -1 && a.responseStatus !== 'declined')
+      .forEach(a => {
+        sendReminderEmail_({ email: a.email, name: nameMatch ? nameMatch[1].trim() : (a.displayName || ''), start, end, meet });
+        console.log('Reminder sent to ' + a.email + ' for ' + fmtDate_(start) + ' ' + fmtTime_(start));
+        sent++;
+      });
+  });
+  console.log('Reminders sent: ' + sent);
+}
+
+function sendReminderEmail_(b) {
+  const m = b.meet || {};
+  const F = 'font-family:Arial,Helvetica,sans-serif;';
+  const date = fmtDate_(b.start);
+  const time = fmtTime_(b.start) + ' - ' + fmtTime_(b.end) + ' WIB';
+  const first = (b.name || '').split(' ')[0] || 'Bapak/Ibu';
+  const label = t => '<div style="' + F + 'font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8A90A2;font-weight:700;margin:0 0 6px">' + t + '</div>';
+  const row = (k, v) => '<tr><td style="' + F + 'color:#8A90A2;font-size:13px;padding:5px 14px 5px 0;white-space:nowrap;vertical-align:top">' + k +
+    '</td><td style="' + F + 'font-size:14px;color:#1F2433;padding:5px 0">' + v + '</td></tr>';
+  const card = (inner, bg, border) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + (bg || '#fff') +
+    ';border:1px solid ' + (border || '#E3E6EC') + ';border-radius:14px;margin:0 0 18px"><tr><td style="padding:18px 22px">' + inner + '</td></tr></table>';
+
+  const html =
+    '<div style="background:#EEF0F4;padding:24px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden">' +
+    '<tr><td style="background:#141826;padding:22px 26px">' +
+      '<img src="https://umkm.ai/images/live/umkmai-logo4.png" alt="UMKM.AI" height="28" style="display:block;height:28px;border:0">' +
+    '</td></tr>' +
+    '<tr><td style="background:#141826;padding:4px 26px 26px">' +
+      '<div style="' + F + 'display:inline-block;background:rgba(245,166,35,.18);color:#F5C26B;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px">&#9200; Pengingat konsultasi</div>' +
+      '<div style="' + F + 'color:#fff;font-size:24px;font-weight:700;line-height:1.3;margin:12px 0 4px">Konsultasi Anda dimulai sebentar lagi, ' + esc_(first) + '!</div>' +
+      '<div style="' + F + 'color:#AEB4C6;font-size:14px">Hari ini, ' + esc_(time) + '</div>' +
+    '</td></tr>' +
+    '<tr><td style="padding:24px 26px 8px">' +
+      card(label('Jadwal') +
+        '<div style="' + F + 'font-size:18px;font-weight:700;color:#1F2433">' + esc_(date) + '</div>' +
+        '<div style="' + F + 'font-size:22px;font-weight:700;color:#6F7D22;margin:2px 0 10px">' + esc_(time) + '</div>' +
+        '<table role="presentation" cellpadding="0" cellspacing="0">' + row('Durasi', CONFIG.SLOT_MINUTES + ' menit') + row('Tempat', 'Online via Google Meet') + '</table>') +
+      (m.link ? card(label('Google Meet') +
+        '<a href="' + esc_(m.link) + '" style="' + F + 'display:block;background:#8A9A2E;color:#fff;text-align:center;text-decoration:none;font-weight:700;font-size:16px;padding:14px 18px;border-radius:11px;margin:4px 0 16px">Gabung Google Meet</a>' +
+        '<table role="presentation" cellpadding="0" cellspacing="0">' +
+          row('Link', '<a href="' + esc_(m.link) + '" style="color:#5E6B1C;font-weight:700;word-break:break-all">' + esc_(m.link.replace('https://', '')) + '</a>') +
+          (m.code ? row('Kode meeting', '<b style="letter-spacing:.04em">' + esc_(m.code) + '</b>') : '') +
+        '</table>', '#F4F6EA', '#DDE3BF') : '') +
+      card('<div style="' + F + 'font-size:15px;font-weight:700;color:#9A3412;margin:0 0 6px">&#9888;&#65039; Mohon hadir tepat waktu</div>' +
+        '<div style="' + F + 'font-size:14px;color:#7C2D12;line-height:1.6">Keterlambatan lebih dari <b>10 menit</b> akan kami anggap sebagai <b>tidak hadir (no-show)</b>, dan sesi akan dibatalkan.</div>',
+        '#FFF7ED', '#FED7AA') +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr><td style="padding:0 2px">' +
+        label('Sebelum bergabung') +
+        '<ul style="' + F + 'font-size:14px;color:#4A5165;line-height:1.7;margin:0;padding-left:18px">' +
+          '<li>Gabung 5 menit lebih awal</li>' +
+          '<li>Pastikan kamera, mikrofon, dan koneksi internet berjalan baik</li>' +
+          '<li>Gunakan Chrome di laptop, atau aplikasi Google Meet di HP</li>' +
+        '</ul>' +
+      '</td></tr></table>' +
+      '<p style="' + F + 'font-size:14px;color:#4A5165;line-height:1.6">Berhalangan hadir atau perlu mengatur ulang jadwal? Kabari kami sesegera mungkin dengan membalas email ini atau chat WhatsApp <a href="https://wa.me/' + CONFIG.WHATSAPP + '" style="color:#5E6B1C;font-weight:700">' + CONFIG.WHATSAPP_DISPLAY + '</a>.</p>' +
+      '<p style="' + F + 'font-size:14px;color:#1F2433;margin:18px 0 6px">Sampai jumpa di Google Meet!<br><br>Salam,<br><b>Tim UMKM.AI</b></p>' +
+    '</td></tr>' +
+    '<tr><td style="' + F + 'background:#F7F8FA;padding:16px 26px;font-size:12px;color:#8A90A2">UMKM.AI by PT AI Indonesia · <a href="https://umkm.ai" style="color:#8A90A2">umkm.ai</a></td></tr>' +
+    '</table></div>';
+
+  const text = 'Halo ' + (b.name || '') + ',\n\nSesi konsultasi gratis Anda bersama UMKM.AI akan segera dimulai:\n\n' +
+    'Tanggal: ' + date + '\nWaktu: ' + time + '\nTempat: Google Meet' + (m.link ? '\nLink: ' + m.link : '') +
+    '\n\nMohon hadir tepat waktu. Keterlambatan lebih dari 10 menit akan kami anggap sebagai tidak hadir (no-show), dan sesi akan dibatalkan.' +
+    '\n\nBerhalangan hadir? Balas email ini atau WhatsApp ' + CONFIG.WHATSAPP_DISPLAY + '.\n\nSampai jumpa di Google Meet!\nTim UMKM.AI';
+
+  MailApp.sendEmail({
+    to: b.email,
+    subject: 'Pengingat: Konsultasi UMKM.AI Hari Ini, Pukul ' + time,
+    body: text,
+    htmlBody: html,
+    name: CONFIG.HOST_NAME,
+  });
+}
